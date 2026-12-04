@@ -75,6 +75,56 @@ cargo +stable-aarch64-pc-windows-gnullvm build --release
 
 ---
 
+## Docker MCP Container
+
+`harper-mcp` builds as a multi-stage `debian:bookworm-slim` container running as a non-root user (`mcp`) with zero runtime dependencies and supports **both** standard `stdio` MCP and persistent **Streamable HTTP** sidecar mode (`--http`).
+
+- **Measured Linux ARM64 Image Size**: `168MB` (`harper-mcp:latest`)
+- **Multi-Arch Registry Image** (published by [docker.yml](.github/workflows/docker.yml)): `ghcr.io/potnoddle/harper-mcp:latest` (`linux/amd64`, `linux/arm64`)
+
+### 1. Build Locally
+
+```bash
+docker build -t harper-mcp:latest .
+```
+
+### 2. Air-Gapped `stdio` MCP (`--network=none`)
+
+Because Harper's dictionary and POS tagger are embedded directly inside the compiled binary, `lint_text`, `apply_safe_fixes`, and `check_words` run completely offline with networking disabled:
+
+```bash
+docker run -i --rm --network=none harper-mcp:latest
+```
+
+To let `lint_file` and `add_dictionary_words` read your Markdown files and auto-discover `.harper-dictionary.txt`, bind-mount your project to `/workspace`:
+
+```bash
+docker run -i --rm -v /path/to/your/project:/workspace harper-mcp:latest
+```
+
+### 3. Docker MCP Toolkit Catalog
+
+Register the server with Docker MCP Toolkit using [docker-mcp-catalog.yaml](docker-mcp-catalog.yaml):
+
+```bash
+docker mcp catalog import ./docker-mcp-catalog.yaml
+```
+
+### 4. Streamable HTTP Sidecar Mode (`--http`)
+
+Pass `--http 0.0.0.0:8080` (or set `HARPER_MCP_HTTP=0.0.0.0:8080`) to expose:
+
+- `POST /mcp` / `GET /mcp` — MCP Streamable HTTP endpoint (`rmcp` `StreamableHttpService`)
+- `GET /health` — JSON health check (`{"status":"ok","service":"harper-mcp","version":"0.1.0"}`)
+
+```bash
+docker run -d --name harper-mcp -p 8080:8080 -v "$PWD:/workspace" harper-mcp:latest --http 0.0.0.0:8080
+```
+
+See [docker-compose.example.yml](docker-compose.example.yml) for a ready-to-use Compose service definition alongside Langflow.
+
+---
+
 ## Client Configuration
 
 ### Claude Desktop / Cursor / Antigravity (`mcpServers`)

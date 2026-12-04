@@ -1,0 +1,8 @@
+/target
+/.git
+/.github
+*.md
+Dockerfile
+.dockerignore
+docker-compose.example.yml
+docker-mcp-catalog.yaml

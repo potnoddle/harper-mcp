@@ -1,0 +1,25 @@
+registry:
+  harper:
+    description: "Privacy-first offline English grammar and spell checking powered by Automattic's harper-core engine running in-process."
+    title: "Harper Grammar & Spell Checker"
+    type: server
+    dateAdded: "2026-12-04T00:00:00Z"
+    image: ghcr.io/potnoddle/harper-mcp:latest
+    tools:
+      - name: lint_text
+      - name: lint_file
+      - name: apply_safe_fixes
+      - name: check_words
+      - name: add_dictionary_words
+    volumes:
+      - "{{workspace_dir}}:/workspace"
+    metadata:
+      category: developer-tools
+      tags:
+        - grammar
+        - markdown
+        - spellcheck
+        - rust
+        - offline
+      license: MIT
+      owner: potnoddle
