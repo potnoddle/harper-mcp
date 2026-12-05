@@ -101,10 +101,30 @@ async fn main() -> Result<()> {
         }
         TransportMode::Http(addr) => {
             let session_manager = Arc::new(LocalSessionManager::default());
+            let mut http_config = StreamableHttpServerConfig::default();
+            for host in [
+                "localhost",
+                "127.0.0.1",
+                "[::1]",
+                "0.0.0.0",
+                "host.docker.internal",
+                "harper-mcp",
+            ] {
+                if !http_config.allowed_hosts.iter().any(|h| h == host) {
+                    http_config.allowed_hosts.push(host.to_owned());
+                }
+            }
+            if let Ok(extra) = std::env::var("HARPER_MCP_ALLOWED_HOSTS") {
+                for raw in extra.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+                    if !http_config.allowed_hosts.iter().any(|h| h == raw) {
+                        http_config.allowed_hosts.push(raw.to_owned());
+                    }
+                }
+            }
             let mcp_service = StreamableHttpService::new(
                 move || Ok(server.clone()),
                 session_manager,
-                StreamableHttpServerConfig::default(),
+                http_config,
             );
 
             let router = Router::new()
